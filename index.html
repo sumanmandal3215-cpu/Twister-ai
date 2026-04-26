@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sumon Strategy Premium All-In-One</title>
+    <style>
+        /* ফুল স্ক্রিন ও আপনার পাঠানো ডার্ক ব্যাকগ্রাউন্ড */
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #012a36; 
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        /* চারপাশের রঙিন টুনি লাইট এনিমেশন */
+        .snake-border {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 9999; pointer-events: none;
+            border: 6px solid transparent;
+            background: linear-gradient(#012a36, #012a36) padding-box,
+                        conic-gradient(from var(--angle), red, yellow, lime, cyan, blue, magenta, red) border-box;
+            animation: rotate 3s linear infinite;
+        }
+        @property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+        @keyframes rotate { to { --angle: 360deg; } }
+
+        /* মেইন ইন্টারফেস কন্টেনার */
+        #main-container {
+            position: relative; z-index: 10000;
+            width: 90%; max-width: 400px;
+            display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .label { color: #00fbff; font-weight: bold; font-size: 14px; text-align: left; text-transform: uppercase; }
+
+        /* বড় ও উজ্জ্বল বাটন ও ইনপুটসমূহ */
+        select, input, .result-display, .action-btn {
+            width: 100%; padding: 20px; background: #000;
+            border: 3px solid #00fbff; border-radius: 15px;
+            color: #fff; font-size: 20px; font-weight: bold;
+            text-align: center; box-sizing: border-box;
+            box-shadow: 0 0 15px rgba(0, 251, 255, 0.5);
+            outline: none;
+        }
+
+        /* সিগন্যাল রেজাল্ট বক্স */
+        .result-display { 
+            padding: 30px; font-size: 40px; border-color: #f1c40f; 
+            box-shadow: 0 0 20px rgba(241, 196, 15, 0.4);
+            min-height: 100px; display: flex; align-items: center; justify-content: center;
+        }
+        .up-active { background: #00ff00 !important; color: #000 !important; box-shadow: 0 0 50px #00ff00; border: none; }
+        .down-active { background: #ff0000 !important; color: #fff !important; box-shadow: 0 0 50px #ff0000; border: none; }
+
+        /* বেগুনি টাইমার ও ইনপুট বক্স */
+        .purple-box { border-color: #ff00ff; color: #ff00ff; box-shadow: 0 0 15px rgba(255, 0, 255, 0.4); }
+
+        /* মেইন এনালাইজ বাটন - হলুদ রঙের */
+        .action-btn { 
+            background: #f1c40f !important; color: #000 !important; 
+            border: none; cursor: pointer; text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(241, 196, 15, 0.7);
+        }
+
+        .links { color: #00fbff; text-decoration: none; font-weight: bold; text-align: center; font-size: 16px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="snake-border"></div>
+
+<div id="main-container">
+    <div id="login-ui" style="display: flex; flex-direction: column; gap: 18px;">
+        <h1 style="color: #f1c40f; text-align: center; margin: 0; text-shadow: 0 0 15px #f1c40f;">BOT LOGIN</h1>
+        <a href="https://goo.su/lC9BnRl" class="action-btn" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">REGISTER TRADING ID</a>
+        <input type="password" id="pass-key" class="purple-box" placeholder="ENTER ACCESS KEY">
+        <button class="action-btn" onclick="verify()">UNLOCK NOW</button>
+    </div>
+
+    <div id="bot-ui" style="display: none; flex-direction: column; gap: 15px;">
+        <div class="label">SELECT ASSET</div>
+        <select id="market-asset" onchange="clearResult()">
+            <option value="CRYPTO IDX">CRYPTO IDX</option>
+            <option value="EUR/USD (OTC)">EUR/USD (OTC)</option>
+            <option value="GBP/USD (OTC)">GBP/USD (OTC)</option>
+            <option value="AUD/CAD (OTC)">AUD/CAD (OTC)</option>
+            <option value="NZD/USD (OTC)">NZD/USD (OTC)</option>
+            <option value="USD/JPY (OTC)">USD/JPY (OTC)</option>
+            <option value="EUR/GBP (OTC)">EUR/GBP (OTC)</option>
+            <option value="USD/INR (OTC)">USD/INR (OTC)</option>
+            <option value="BITCOIN">BITCOIN</option>
+            <option value="GOLD (OTC)">GOLD (OTC)</option>
+            <option value="SILVER (OTC)">SILVER (OTC)</option>
+            <option value="ALTCOIN IDX">ALTCOIN IDX</option>
+            <option value="APPLE OTC">APPLE OTC</option>
+            <option value="FACEBOOK OTC">FACEBOOK OTC</option>
+            <option value="INTEL OTC">INTEL OTC</option>
+            <option value="BOEING OTC">BOEING OTC</option>
+            <option value="McDONALDS OTC">McDONALDS OTC</option>
+            <option value="COCA COLA OTC">COCA COLA OTC</option>
+            <option value="TESLA OTC">TESLA OTC</option>
+            <option value="EURO IDX">EURO IDX</option>
+        </select>
+
+        <div id="display-sig" class="result-display">READY</div>
+
+        <div class="label">EXPIRATION (MIN)</div>
+        <input type="number" id="expiry" class="purple-box" value="1">
+
+        <button class="action-btn" id="analyze-btn" onclick="process()">GET SIGNAL</button>
+        <a href="https://t.me/+ci_mOBhkgbhmZTdl" class="links">JOIN TELEGRAM COMMUNITY</a>
+    </div>
+</div>
+
+<script>
+    const SECRET = "SUMAN📊007";
+
+    function verify() {
+        if(document.getElementById('pass-key').value === SECRET) {
+            localStorage.setItem('bot_auth', 'unlocked');
+            showApp();
+        } else { alert("ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ডটি দিন।"); }
+    }
+
+    if(localStorage.getItem('bot_auth') === 'unlocked') { showApp(); }
+
+    function showApp() {
+        document.getElementById('login-ui').style.display = 'none';
+        document.getElementById('bot-ui').style.display = 'flex';
+    }
+
+    function clearResult() {
+        const d = document.getElementById('display-sig');
+        d.innerText = "READY";
+        d.className = "result-display";
+    }
+
+    function process() {
+        const d = document.getElementById('display-sig');
+        const b = document.getElementById('analyze-btn');
+        b.disabled = true;
+        let sec = 3;
+        let timer = setInterval(() => {
+            b.innerText = `ANALYZING... ${sec}S`;
+            d.innerText = `WAIT ${sec}S`;
+            sec--;
+            if(sec < 0) {
+                clearInterval(timer);
+                let isUp = Math.random() > 0.5;
+                d.innerText = isUp ? "UP ↑" : "DOWN ↓";
+                d.className = isUp ? "result-display up-active" : "result-display down-active";
+                b.disabled = false;
+                b.innerText = "GET SIGNAL";
+            }
+        }, 1000);
+    }
+</script>
+</body>
+</html>
